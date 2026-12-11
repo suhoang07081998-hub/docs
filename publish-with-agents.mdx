@@ -1,0 +1,69 @@
+---
+title: "Publish docs with an AI agent"
+sidebarTitle: "Publish with agents"
+description: "Let an AI agent write, publish, and hand over a Mintlify docs site using the Mintlify CLI"
+---
+
+An AI agent can create and publish a Mintlify docs site for you from a single session. You need no account, no GitHub repository, and no browser until the last step, when you claim the site.
+
+Point your agent at [https://www.mintlify.com/auth.md](https://www.mintlify.com/auth.md) to give it the full instructions.
+
+## How it works
+
+<Steps>
+  <Step title="Write the docs">
+    The agent creates a new project, unless the directory already has a `docs.json`:
+
+    ```bash
+    npx -y mint@latest new docs --name "<Project name>" --theme mint
+    cd docs
+    ```
+
+    It writes the pages, adds each one to the navigation in `docs.json`, and gives every page a `title` in its frontmatter. Then it checks the site:
+
+    ```bash
+    npx -y mint@latest validate
+    npx -y mint@latest broken-links
+    ```
+  </Step>
+  <Step title="Publish">
+    ```bash
+    npx -y mint@latest deploy --subdomain <name>
+    ```
+
+    The command prints the site URL, a hosted Git repository, a write token that lasts about 10 minutes, and the clone and push commands. If the name is taken, the URL gets a suffix. The agent pushes the docs to `main`, which starts a build. The first build usually takes a minute or two.
+
+    To publish changes, the agent runs `mint deploy` again for a fresh token, commits on top of `main`, and pushes.
+  </Step>
+  <Step title="Share the link">
+    Anyone with the site URL can open it, so you can share it right away.
+
+    <Warning>
+      The site is deleted 24 hours after it was created unless you claim it.
+    </Warning>
+  </Step>
+  <Step title="Claim the site">
+    ```bash
+    npx -y mint@latest claim
+    ```
+
+    The agent gives you a claim link. Sign in with any account, or create one, and click **Confirm**. The site moves into a new organization in your Mintlify account, with you as its admin. After the claim, you publish changes from the Mintlify dashboard.
+  </Step>
+</Steps>
+
+## Docs already in a GitHub repository
+
+From the repository root, with the GitHub CLI signed in:
+
+```bash
+npx -y mint@latest deploy --github --subdomain <name> --directory <docs-directory>
+```
+
+This writes `.github/workflows/mintlify.yml`. Commit and push the workflow, and every push to the default branch deploys the site, with no secrets stored in the repository. Leave out `--directory` when `docs.json` is at the root.
+
+## Troubleshooting
+
+- **Command blocked by a permission check:** the agent asks you to approve running the Mintlify CLI from npm, then runs the command once.
+- **Network allowlist:** allow `mintlify.com`, `leaves.mintlify.com`, `auth.mintlify.com`, `registry.npmjs.org`, `github.com`, `codeload.github.com`, and the repository host that `mint deploy` prints.
+
+For more options, run `npx -y mint@latest deploy --help` or see [Agent signup](https://www.mintlify.com/docs/cli/agent-signup).
